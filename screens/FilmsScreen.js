@@ -4,6 +4,7 @@ import { View, ScrollView, StyleSheet } from 'react-native';
 import SearchBar from '../components/SearchBar';
 import Swipeable from '../components/Swipeable';
 import ItemModal from '../components/ItemModal';
+import LazyImage from '../components/LazyImage';
 
 export default function FilmsScreen() {
   const [data, setData] = useState([]);
@@ -30,6 +31,11 @@ export default function FilmsScreen() {
   // Render scrollable list of swipeable Star Wars films - now with search bar
   return (
     <View style={styles.container}>
+      <LazyImage
+        style={{ width: 200, height: 100 }}
+        resizeMode="contain"
+        source={require('../assets/FilmsScreen.png')}
+      />
       <SearchBar />
       <ScrollView
         style={styles.scroll}
