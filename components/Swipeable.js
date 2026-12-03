@@ -1,5 +1,4 @@
-/* Added for Module 05 Assignment 1 - Star Wars Scroll */
-/* Swipeable.js: Swipeable list item from Chapter 24 */
+/* Swipeable.js: Swipeable list item from Chapter 24 with SlideInLeft animation from Chapter 25 */
 import React from 'react';
 import {
   View,
@@ -8,6 +7,7 @@ import {
   TouchableOpacity,
   StyleSheet,
 } from 'react-native';
+import Animated, { SlideInLeft } from 'react-native-reanimated';
 
 export default function Swipeable({ onSwipe, name }) {
   function onScroll(e) {
@@ -23,7 +23,8 @@ export default function Swipeable({ onSwipe, name }) {
   };
 
   return (
-    <View style={styles.swipeContainer}>
+    // Slide each item in from the left when it mounts (Chapter 25)
+    <Animated.View entering={SlideInLeft} style={styles.swipeContainer}>
       <ScrollView {...scrollProps}>
         <TouchableOpacity>
           <View style={styles.swipeItem}>
@@ -32,7 +33,7 @@ export default function Swipeable({ onSwipe, name }) {
         </TouchableOpacity>
         <View style={styles.swipeBlank} />
       </ScrollView>
-    </View>
+    </Animated.View>
   );
 }
 
