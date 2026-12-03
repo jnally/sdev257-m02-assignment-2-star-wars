@@ -1,10 +1,14 @@
 /* FilmsScreen.js: Fetch films info from https://www.swapi.tech/api/films for FilmsScreen of Star Wars app*/
 import React, { useState, useEffect } from 'react';
-import { View, Text, FlatList, StyleSheet } from 'react-native';
+import { View, ScrollView, StyleSheet } from 'react-native';
 import SearchBar from '../components/SearchBar';
+import Swipeable from '../components/Swipeable';
+import ItemModal from '../components/ItemModal';
 
 export default function FilmsScreen() {
   const [data, setData] = useState([]);
+  const [modalText, setModalText] = useState('');
+  const [modalVisible, setModalVisible] = useState(false);
 
   // Fetch data
   useEffect(() => {
@@ -15,14 +19,35 @@ export default function FilmsScreen() {
       });
   }, []);
 
-  // Render list of Star Wars films - now with search bar
+  // Show modal when an item is swiped
+  function onSwipe(title) {
+    return () => {
+      setModalText(title);
+      setModalVisible(true);
+    };
+  }
+
+  // Render scrollable list of swipeable Star Wars films - now with search bar
   return (
     <View style={styles.container}>
-      <SearchBar /> 
-      <FlatList
-        data={data}
-        keyExtractor={(item) => item.uid}
-        renderItem={({ item }) => <Text style={styles.item}>{item.properties.title}</Text>} // change from item.name
+      <SearchBar />
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+      >
+        {data.map((item) => (
+          <Swipeable
+            key={item.uid}
+            name={item.properties.title}
+            onSwipe={onSwipe(item.properties.title)}
+          />
+        ))}
+      </ScrollView>
+      <ItemModal
+        visible={modalVisible}
+        itemText={modalText}
+        onPressClose={() => setModalVisible(false)}
+        onRequestClose={() => setModalVisible(false)}
       />
     </View>
   );
@@ -32,13 +57,20 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingTop: 40,
-    justifyContent: 'center', 
-    alignItems: 'center', 
+    justifyContent: 'center',
+    alignItems: 'center',
     backgroundColor: '#f8f9fa',
   },
-  text: { 
-    fontSize: 24, 
-    fontWeight: 'bold', 
+  scroll: {
+    height: 1,
+    alignSelf: 'stretch',
+  },
+  scrollContent: {
+    alignItems: 'center',
+  },
+  text: {
+    fontSize: 24,
+    fontWeight: 'bold',
   },
   item: {
     margin: 5,
