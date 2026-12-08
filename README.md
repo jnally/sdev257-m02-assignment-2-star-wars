@@ -1,3 +1,7 @@
+# Module 06 Assignment 1 - Star Wars Going Offline
+
+https://github.com/user-attachments/assets/a4879874-edc3-49c1-ba96-f3caae1a226a
+
 # Module 05 Assignment 3 - Star Wars Image
 
 https://github.com/user-attachments/assets/ebb65d8b-6942-4007-8199-e7c4ffb0fee7
