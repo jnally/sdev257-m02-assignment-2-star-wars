@@ -1,8 +1,9 @@
-// Jeremy Nally - Module 03 Assignment 2 - Star Wars API (previously Module 02 Assignment 2 - Star Wars)
+// Jeremy Nally - Star Wars App - Updated for Module 6
 // Main entry point - set platform specific navigation
 import 'react-native-gesture-handler';
-import React from 'react';
-import { Platform } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { Platform, Text, View, StyleSheet } from 'react-native';
+import NetInfo from '@react-native-community/netinfo';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createDrawerNavigator } from '@react-navigation/drawer';
@@ -14,8 +15,59 @@ import SpaceshipsScreen from './screens/SpaceshipsScreen';
 const Tab = createBottomTabNavigator();
 const Drawer = createDrawerNavigator();
 
+const connectedMap = {
+  none: 'Disconnected',
+  unknown: 'Disconnected',
+  wifi: 'Connected',
+  cell: 'Connected',
+  cellular: 'Connected',
+  mobile: 'Connected',
+  ethernet: 'Connected',
+  vpn: 'Connected',
+};
+
 export default function App() {
   const isAndroid = Platform.OS === 'android';
+  const [connected, setConnected] = useState('');
+
+  // Listen for network connection changes
+  useEffect(() => {
+    function onNetworkChange(connection) {
+      // setConnected(connectedMap[connection.type]);
+      // Trying to fix uncaught errors when switching in and out of airplane mode
+      if (Platform.OS !== 'web' && connection.isInternetReachable === null) {
+        return;
+      }
+
+      if (connection.isInternetReachable === false) {
+        setConnected('Disconnected');
+      } else {
+        setConnected(connectedMap[connection.type] || 'Disconnected');
+      }
+    }
+
+    const unsubscribe = NetInfo.addEventListener(onNetworkChange);
+
+    return () => {
+      unsubscribe();
+    };
+  }, []);
+
+  if (connected === '') {
+    return null;
+  }
+
+  // Show offline message when disconnected
+  if (connected === 'Disconnected') {
+    return (
+      <View style={styles.offlineContainer}>
+        <Text style={styles.offlineTitle}>Disconnected</Text>
+        <Text style={styles.offlineMessage}>
+          Unable to connect to the network. Please check your HoloNet connection and try again.
+        </Text>
+      </View>
+    );
+  }
 
   // Build navigation
   return (
@@ -36,3 +88,23 @@ export default function App() {
     </NavigationContainer>
   );
 }
+
+const styles = StyleSheet.create({
+  offlineContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+    backgroundColor: '#fff',
+  },
+  offlineTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginBottom: 10,
+  },
+  offlineMessage: {
+    fontSize: 16,
+    textAlign: 'center',
+    color: '#555',
+  },
+});
