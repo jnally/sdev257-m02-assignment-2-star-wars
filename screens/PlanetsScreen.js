@@ -3,13 +3,10 @@ import React, { useState, useEffect } from 'react';
 import { View, ScrollView, StyleSheet } from 'react-native';
 import SearchBar from '../components/SearchBar';
 import Swipeable from '../components/Swipeable';
-import ItemModal from '../components/ItemModal';
 import LazyImage from '../components/LazyImage';
 
-export default function PlanetsScreen() {
+export default function PlanetsScreen({ navigation }) {
   const [data, setData] = useState([]);
-  const [modalText, setModalText] = useState('');
-  const [modalVisible, setModalVisible] = useState(false);
 
   // Fetch data
   useEffect(() => {
@@ -20,11 +17,10 @@ export default function PlanetsScreen() {
       });
   }, []);
 
-  // Show modal when an item is swiped
-  function onSwipe(name) {
+  // Navigate to detail screen when an item is swiped
+  function onSwipe(item) {
     return () => {
-      setModalText(name);
-      setModalVisible(true);
+      navigation.navigate('PlanetDetail', { planet: item });
     };
   }
 
@@ -45,16 +41,10 @@ export default function PlanetsScreen() {
           <Swipeable
             key={item.uid}
             name={item.name}
-            onSwipe={onSwipe(item.name)}
+            onSwipe={onSwipe(item)}
           />
         ))}
       </ScrollView>
-      <ItemModal
-        visible={modalVisible}
-        itemText={modalText}
-        onPressClose={() => setModalVisible(false)}
-        onRequestClose={() => setModalVisible(false)}
-      />
     </View>
   );
 }

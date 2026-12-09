@@ -7,13 +7,16 @@ import NetInfo from '@react-native-community/netinfo';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createDrawerNavigator } from '@react-navigation/drawer';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import PlanetsScreen from './screens/PlanetsScreen';
+import PlanetDetailScreen from './screens/PlanetDetailScreen';
 import FilmsScreen from './screens/FilmsScreen';
 import SpaceshipsScreen from './screens/SpaceshipsScreen';
 
 const Tab = createBottomTabNavigator();
 const Drawer = createDrawerNavigator();
+const Stack = createNativeStackNavigator();
 
 const connectedMap = {
   none: 'Disconnected',
@@ -25,6 +28,24 @@ const connectedMap = {
   ethernet: 'Connected',
   vpn: 'Connected',
 };
+
+// Stack navigator for Planets list and detail screens
+function PlanetsStack() {
+  return (
+    <Stack.Navigator>
+      <Stack.Screen
+        name="PlanetsList"
+        component={PlanetsScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="PlanetDetail"
+        component={PlanetDetailScreen}
+        options={({ route }) => ({ title: route.params.planet.name })}
+      />
+    </Stack.Navigator>
+  );
+}
 
 export default function App() {
   const isAndroid = Platform.OS === 'android';
@@ -74,13 +95,13 @@ export default function App() {
     <NavigationContainer>
       {isAndroid ? (
         <Drawer.Navigator initialRouteName="Planets">
-          <Drawer.Screen name="Planets" component={PlanetsScreen} />
+          <Drawer.Screen name="Planets" component={PlanetsStack} />
           <Drawer.Screen name="Films" component={FilmsScreen} />
           <Drawer.Screen name="Spaceships" component={SpaceshipsScreen} />
         </Drawer.Navigator>
       ) : (
         <Tab.Navigator initialRouteName="Planets">
-          <Tab.Screen name="Planets" component={PlanetsScreen} />
+          <Tab.Screen name="Planets" component={PlanetsStack} />
           <Tab.Screen name="Films" component={FilmsScreen} />
           <Tab.Screen name="Spaceships" component={SpaceshipsScreen} />
         </Tab.Navigator>

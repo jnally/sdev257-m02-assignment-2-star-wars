@@ -1,5 +1,5 @@
 /* Swipeable.js: Swipeable list item from Chapter 24 with SlideInLeft animation from Chapter 25 */
-import React from 'react';
+import React, { useRef } from 'react';
 import {
   View,
   ScrollView,
@@ -10,8 +10,14 @@ import {
 import Animated, { SlideInLeft } from 'react-native-reanimated';
 
 export default function Swipeable({ onSwipe, name }) {
+  const scrollViewRef = useRef(null);
+
   function onScroll(e) {
-    Math.round(e.nativeEvent.contentOffset.x) === 200 && onSwipe();
+    if (Math.round(e.nativeEvent.contentOffset.x) === 200) {
+        // Reset scroll position so the item stays visible when returning
+        scrollViewRef.current?.scrollTo({ x: 0, animated: false });
+        onSwipe();
+    }
   }
 
   const scrollProps = {
@@ -25,7 +31,7 @@ export default function Swipeable({ onSwipe, name }) {
   return (
     // Slide each item in from the left when it mounts (Chapter 25)
     <Animated.View entering={SlideInLeft} style={styles.swipeContainer}>
-      <ScrollView {...scrollProps}>
+      <ScrollView ref={scrollViewRef} {...scrollProps}>
         <TouchableOpacity>
           <View style={styles.swipeItem}>
             <Text style={styles.swipeItemText}>{name}</Text>
